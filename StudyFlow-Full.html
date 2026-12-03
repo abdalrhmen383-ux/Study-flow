@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyFlow</title>
+<style>
+:root{--bg:#0b1220;--panel:#111b2e;--panel2:#16233a;--line:#263852;--text:#edf2f7;--muted:#94a3b8;--blue:#3b82f6;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.sidebar{position:fixed;right:0;top:0;height:100vh;width:245px;background:#0d1729;border-left:1px solid var(--line);padding:22px 14px;z-index:30}.brand{font-size:24px;font-weight:800;padding:8px 12px 25px}.brand b{color:#60a5fa}
+.nav button{display:block;width:100%;border:0;background:none;color:#cbd5e1;padding:12px;border-radius:10px;text-align:right;margin:3px 0}.nav button:hover,.nav button.active{background:#182945;color:#fff}.nav .sep{font-size:12px;color:#64748b;margin:20px 10px 8px}
+.main{margin-right:245px;padding:28px;max-width:1250px}.page{display:none}.page.active{display:block}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}h1{margin:0 0 7px;font-size:30px}h2{margin:0 0 12px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+label{display:block;margin:12px 0 7px;color:#cbd5e1}input,select,textarea{width:100%;border:1px solid #2c405f;background:#0a1426;color:#fff;border-radius:10px;padding:12px;outline:0}textarea{min-height:130px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:white;font-weight:700}.btn.secondary{background:#243550}.btn.green{background:#15803d}.btn.red{background:#991b1b}.btn.small{padding:7px 10px;font-size:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #22334d;padding:12px 0}.task:last-child{border:0}.done{text-decoration:line-through;color:#64748b}
+.clock{text-align:center;font-size:72px;font-weight:800;letter-spacing:2px;margin:18px 0}.timer{text-align:center}.stat{font-size:38px;font-weight:800}.progress{height:12px;background:#243550;border-radius:99px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;background:var(--blue);width:0}
+.chat{height:410px;overflow:auto;padding:5px}.msg{max-width:85%;padding:10px 12px;border-radius:12px;margin:8px 0;line-height:1.65;white-space:pre-wrap}.bot{background:#1e293b}.user{background:#1d4ed8;margin-right:auto}
+.ai-bubble{position:fixed;left:22px;bottom:22px;width:60px;height:60px;border:1px solid #60a5fa;border-radius:50%;background:#2563eb;color:#fff;font-size:25px;z-index:100;box-shadow:0 10px 35px #0009;touch-action:none}.ai-window{display:none;position:fixed;left:22px;bottom:94px;width:390px;height:510px;background:rgba(13,23,41,.96);backdrop-filter:blur(12px);border:1px solid #36506f;border-radius:16px;z-index:99;box-shadow:0 20px 70px #000b;overflow:hidden}.ai-head{height:58px;background:#17263d;display:flex;justify-content:space-between;align-items:center;padding:0 12px;cursor:move;touch-action:none}.ai-body{height:390px;padding:12px;overflow:auto}.ai-send{display:flex;gap:7px;padding:9px;border-top:1px solid var(--line)}.ai-send input{flex:1}
+.pdf-frame{width:100%;height:600px;border:0;border-radius:12px;background:#fff}.drop{border:2px dashed #36506f;border-radius:15px;padding:35px;text-align:center}
+.board{height:480px;background:#fff;border-radius:12px;overflow:hidden}.board canvas{width:100%;height:100%;touch-action:none}.tools{margin-bottom:10px}.tools input{width:auto;padding:5px}
+.toast{position:fixed;right:270px;bottom:22px;background:#17263d;border:1px solid #36506f;padding:12px 16px;border-radius:10px;display:none;z-index:200}
+@media(max-width:800px){.sidebar{width:68px;padding:15px 7px}.brand{font-size:0;text-align:center}.brand b{font-size:20px}.nav button{font-size:0;text-align:center}.nav button:first-letter{font-size:20px}.nav .sep{display:none}.main{margin-right:68px;padding:18px}.grid,.grid3{grid-template-columns:1fr}.ai-window{left:8px;right:8px;width:auto}.clock{font-size:52px}.toast{right:80px}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">Study<b>Flow</b></div>
+  <nav class="nav">
+    <button class="active" onclick="page('home',this)">🏠 الرئيسية</button>
+    <button onclick="page('session',this)">📚 جلسة المذاكرة</button>
+    <button onclick="page('assistant',this)">🤖 المساعد الذكي</button>
+    <button onclick="page('pdf',this)">📄 ملفات PDF</button>
+    <button onclick="page('board',this)">📝 الـ Board</button>
+    <button onclick="page('progress',this)">📊 تقدمي</button>
+    <div class="sep">إضافات</div>
+    <button onclick="page('settings',this)">⚙️ الإعدادات</button>
+  </nav>
+</aside>
+
+<main class="main">
+<section id="home" class="page active">
+  <div class="top"><div><h1>أهلاً بيك 👋</h1><div class="muted">كل أدوات مذاكرتك في مكان واحد.</div></div><button class="btn" onclick="page('session')">ابدأ جلسة</button></div>
+  <div class="grid">
+    <div class="card"><h2>ابدأ من هنا</h2>
+      <label>اسم الطالب</label><input id="name" placeholder="اكتب اسمك">
+      <label>المادة</label><select id="subject" onchange="syncSubject()">
+      <option>العربي</option><option>الإنجليزي</option><option>التاريخ</option><option>البرمجة</option><option>الفيزياء</option><option>الكيمياء</option><option>الرياضيات</option></select>
+      <button class="btn" style="margin-top:14px" onclick="saveProfile()">حفظ البيانات</button>
+    </div>
+    <div class="card"><h2>مهامي</h2><div class="row"><input id="task" placeholder="أضف مهمة للمذاكرة"><button class="btn" onclick="addTask()">إضافة</button></div><div id="tasks"></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2>اختصارات</h2><div class="grid3">
+    <button class="btn secondary" onclick="page('assistant')">🤖 اسأل المساعد</button><button class="btn secondary" onclick="page('pdf')">📄 افتح PDF</button><button class="btn secondary" onclick="page('board')">📝 افتح الـBoard</button>
+  </div></div>
+</section>
+
+<section id="session" class="page">
+  <div class="top"><div><h1>📚 جلسة المذاكرة</h1><div class="muted">المادة الحالية: <b id="currentSubject">العربي</b></div></div></div>
+  <div class="grid">
+    <div class="card timer"><h2>مؤقت التركيز</h2><div class="clock" id="clock">25:00</div><div class="row" style="justify-content:center">
+      <button class="btn green" onclick="startTimer()">▶ تشغيل</button><button class="btn secondary" onclick="pauseTimer()">⏸ إيقاف</button><button class="btn secondary" onclick="resetTimer()">↺ إعادة</button></div>
+      <button class="btn" style="margin-top:13px" onclick="finishSession()">✓ أنهيت الجلسة</button>
+    </div>
+    <div class="card"><h2>ملاحظات</h2><textarea id="notes" placeholder="اكتب أي ملاحظات أثناء المذاكرة..."></textarea><button class="btn" style="margin-top:12px" onclick="saveNotes()">حفظ</button></div>
+  </div>
+</section>
+
+<section id="assistant" class="page">
+  <div class="top"><div><h1>🤖 المساعد الذكي</h1><div class="muted">مساعد دراسي داخل الموقع.</div></div></div>
+  <div class="card"><div id="mainChat" class="chat"><div class="msg bot">أهلاً! اكتب سؤالك. أقدر أساعدك في الشرح، التلخيص، وتنظيم المذاكرة.</div></div>
+  <div class="row" style="margin-top:10px"><input id="mainInput" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')ask('mainInput','mainChat')"><button class="btn" onclick="ask('mainInput','mainChat')">إرسال</button></div></div>
+</section>
+
+<section id="pdf" class="page">
+  <div class="top"><div><h1>📄 ملفات PDF</h1><div class="muted">ارفع ملفًا من جهازك لعرضه هنا.</div></div></div>
+  <div class="card"><div class="drop"><input id="pdf" type="file" accept="application/pdf" onchange="loadPDF()"><p class="muted">الملف يبقى على جهازك ولا يتم رفعه لأي خادم.</p></div><div id="pdfView" style="margin-top:15px"></div></div>
+</section>
+
+<section id="board" class="page">
+  <div class="top"><div><h1>📝 الـ Board</h1><div class="muted">اكتب وارسم بالقلم أو الماوس.</div></div></div>
+  <div class="card"><div class="row tools"><label style="margin:0">سمك القلم <input id="size" type="range" min="1" max="12" value="3"></label><label style="margin:0">اللون <input id="color" type="color" value="#111827"></label><button class="btn secondary small" onclick="eraseMode()">ممحاة</button><button class="btn red small" onclick="clearBoard()">مسح</button></div><div class="board"><canvas id="canvas"></canvas></div></div>
+</section>
+
+<section id="progress" class="page">
+  <h1>📊 تقدمي</h1><div class="grid3" style="margin-top:18px">
+    <div class="card"><div class="muted">الجلسات المكتملة</div><div class="stat" id="sessions">0</div></div>
+    <div class="card"><div class="muted">المهام المكتملة</div><div class="stat" id="completed">0</div></div>
+    <div class="card"><div class="muted">نسبة إنجاز المهام</div><div class="stat" id="percent">0%</div><div class="progress"><i id="bar"></i></div></div>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <h1>⚙️ الإعدادات</h1><div class="card" style="margin-top:18px"><h2>بيانات الموقع</h2><p class="muted">اسم الموقع الحالي: StudyFlow</p><button class="btn red" onclick="resetAll()">مسح كل بيانات الموقع</button></div>
+</section>
+</main>
+
+<button class="ai-bubble" id="bubble">🤖</button>
+<div class="ai-window" id="aiWin">
+ <div class="ai-head" id="aiHead"><b>🤖 المساعد الذكي</b><button class="btn secondary small" onclick="toggleAI()">×</button></div>
+ <div class="ai-body" id="floatChat"><div class="msg bot">أهلاً! اسألني عن المذاكرة.</div></div>
+ <div class="ai-send"><input id="floatInput" placeholder="اكتب سؤالك..." onkeydown="if(event.key==='Enter')ask('floatInput','floatChat')"><button class="btn small" onclick="ask('floatInput','floatChat')">إرسال</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== غيّر اسم الموقع من هنا فقط ===== */
+const SITE_NAME="StudyFlow";
+/* ===================================== */
+
+document.title=SITE_NAME;
+let tasks=JSON.parse(localStorage.getItem("sf_tasks")||"[]");
+let sessions=+localStorage.getItem("sf_sessions")||0;
+let seconds=1500,timer=null,erasing=false;
+
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ updateStats();
+}
+function toast(t){let x=document.getElementById("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",1800)}
+function saveProfile(){localStorage.setItem("sf_name",name.value);localStorage.setItem("sf_subject",subject.value);syncSubject();toast("تم حفظ البيانات ✅")}
+function syncSubject(){currentSubject.textContent=subject.value;localStorage.setItem("sf_subject",subject.value)}
+function addTask(){let v=task.value.trim();if(!v)return;tasks.push({text:v,done:false});task.value="";saveTasks();renderTasks()}
+function saveTasks(){localStorage.setItem("sf_tasks",JSON.stringify(tasks));updateStats()}
+function renderTasks(){tasksDiv=document.getElementById("tasks");tasksDiv.innerHTML=tasks.length?tasks.map((t,i)=>`<div class="task"><span class="${t.done?'done':''}">${esc(t.text)}</span><button class="btn small ${t.done?'secondary':'green'}" onclick="toggleTask(${i})">${t.done?'تم':'إنهاء'}</button></div>`).join(""):"<p class='muted'>لا توجد مهام بعد.</p>"}
+function toggleTask(i){tasks[i].done=!tasks[i].done;saveTasks();renderTasks()}
+function saveNotes(){localStorage.setItem("sf_notes",notes.value);toast("تم حفظ الملاحظات ✅")}
+function fmt(){clock.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+function startTimer(){if(timer)return;timer=setInterval(()=>{if(seconds>0){seconds--;fmt()}else{pauseTimer();finishSession()}},1000)}
+function pauseTimer(){clearInterval(timer);timer=null}
+function resetTimer(){pauseTimer();seconds=1500;fmt()}
+function finishSession(){sessions++;localStorage.setItem("sf_sessions",sessions);resetTimer();updateStats();toast("تم تسجيل الجلسة 🎉")}
+function updateStats(){let done=tasks.filter(x=>x.done).length,total=tasks.length,p=total?Math.round(done/total*100):0;sessionsEl.textContent=sessions;completed.textContent=done;percent.textContent=p+"%";bar.style.width=p+"%"}
+function esc(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function resetAll(){if(confirm("هل تريد مسح كل البيانات؟")){localStorage.clear();location.reload()}}
+
+function loadPDF(){let f=pdf.files[0];if(!f)return;pdfView.innerHTML=`<iframe class="pdf-frame" src="${URL.createObjectURL(f)}"></iframe>`}
+
+function answer(q){
+ let s=q.toLowerCase();
+ if(s.includes("مذاكرة")||s.includes("ازاكر"))return "جرب تقسّم المذاكرة إلى جلسات قصيرة: حدّد مهمة واحدة، شغّل المؤقت، وابعد المشتتات، وبعدها خذ استراحة قصيرة.";
+ if(s.includes("تلخيص"))return "ابعت لي نص الدرس أو الجزء الذي تريد تلخيصه داخل المحادثة، وسأرتبه لك في نقاط سهلة للمراجعة.";
+ if(s.includes("برمجة"))return "في البرمجة الأفضل تتعلم بالممارسة: اكتب الكود بنفسك، جرّبه، ثم افهم سبب كل سطر بدل حفظه فقط.";
+ return "فهمت سؤالك 👍 هذه النسخة تعمل بدون خادم خارجي. المساعد المدمج هنا يعطي إرشادات أساسية، ولإضافة نموذج ذكاء اصطناعي حقيقي يلزم ربط Backend آمن بخدمة AI.";
+}
+function ask(inputId,chatId){let i=document.getElementById(inputId),q=i.value.trim();if(!q)return;addMsg(chatId,q,"user");i.value="";setTimeout(()=>addMsg(chatId,answer(q),"bot"),250)}
+function addMsg(id,t,c){let b=document.getElementById(id),d=document.createElement("div");d.className="msg "+c;d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight}
+
+function toggleAI(){aiWin.style.display=aiWin.style.display==="block"?"none":"block"}
+bubble.addEventListener("click",toggleAI);
+
+function drag(el){
+ let active=false,ox=0,oy=0;
+ el.addEventListener("pointerdown",e=>{active=true;let r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointermove",e=>{if(!active)return;el.style.left=Math.max(4,e.clientX-ox)+"px";el.style.top=Math.max(4,e.clientY-oy)+"px";el.style.right="auto";el.style.bottom="auto"});
+ el.addEventListener("pointerup",()=>active=false);
+}
+drag(bubble);
+let moving=false,dx=0,dy=0;
+aiHead.addEventListener("pointerdown",e=>{moving=true;let r=aiWin.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;aiHead.setPointerCapture(e.pointerId)});
+aiHead.addEventListener("pointermove",e=>{if(!moving)return;aiWin.style.left=Math.max(4,e.clientX-dx)+"px";aiWin.style.top=Math.max(4,e.clientY-dy)+"px";aiWin.style.right="auto";aiWin.style.bottom="auto"});
+aiHead.addEventListener("pointerup",()=>moving=false);
+
+/* Board */
+let c=document.getElementById("canvas"),ctx=c.getContext("2d"),drawing=false;
+function resize(){let r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineCap="round"}
+function point(e){let r=c.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:p.clientX-r.left,y:p.clientY-r.top}}
+function down(e){drawing=true;let p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault()}
+function move(e){if(!drawing)return;let p=point(e);ctx.lineWidth=+size.value;ctx.strokeStyle=erasing?"#fff":color.value;ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault()}
+function up(){drawing=false}
+c.addEventListener("mousedown",down);c.addEventListener("mousemove",move);window.addEventListener("mouseup",up);c.addEventListener("touchstart",down,{passive:false});c.addEventListener("touchmove",move,{passive:false});c.addEventListener("touchend",up);
+function eraseMode(){erasing=!erasing;toast(erasing?"الممحاة مفعّلة":"القلم مفعّل")}
+function clearBoard(){ctx.clearRect(0,0,c.width,c.height)}
+window.addEventListener("resize",resize);
+
+name.value=localStorage.getItem("sf_name")||"";subject.value=localStorage.getItem("sf_subject")||"العربي";notes.value=localStorage.getItem("sf_notes")||"";
+syncSubject();renderTasks();fmt();updateStats();setTimeout(resize,80);
+</script>
+</body>
+</html>
